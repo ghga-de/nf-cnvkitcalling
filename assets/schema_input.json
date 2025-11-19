@@ -13,21 +13,44 @@
                 "errorMessage": "Sample name must be provided and cannot contain spaces",
                 "meta": ["id"]
             },
-            "fastq_1": {
+            "tumor": {
+                "errorMessage": "Tumor alignment file cannot contain spaces, has to be a string, has to exist and must have extension '.bam or .cram'",
                 "type": "string",
+                "pattern": "^\\S+\\.(bam|cram)$",
                 "format": "file-path",
-                "exists": true,
-                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "exists": true
             },
-            "fastq_2": {
+            "tumor_index": {
+                "errorMessage": "Index file cannot contain spaces, has to be a string, has to exist and must have extension '.bai' or '.crai'",
                 "type": "string",
+                "pattern": "^\\S+\\.(bai|crai)$",
                 "format": "file-path",
-                "exists": true,
-                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "exists": true
+            },
+            "control": {
+                "errorMessage": "Control alignment file cannot contain spaces, has to be a string, has to exist and must have extension '.bam or .cram'",
+                "type": "string",
+                "pattern": "^\\S+\\.(bam|cram)$",
+                "format": "file-path",
+                "exists": true
+            },
+            "control_index": {
+                "errorMessage": "Index file cannot contain spaces, has to be a string, has to exist and must have extension '.bai' or '.crai'",
+                "type": "string",
+                "pattern": "^\\S+\\.(bai|crai)$",
+                "format": "file-path",
+                "exists": true
+            },
+            "sv": {
+                "errorMessage": "SV file cannot contain spaces, has to be a string, has to exist and must have extension '.txt'",
+                "type": "string",
+                "pattern": "^\\S+\\.txt$",
+                "format": "file-path",
+                "exists": true
             }
         },
-        "required": ["sample", "fastq_1"]
+        "required": ["sample", "tumor", "tumor_index", "control", "control_index"],
+        "uniqueEntries": ["sample"]
+
     }
 }

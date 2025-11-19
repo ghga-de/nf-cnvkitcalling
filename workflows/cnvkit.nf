@@ -3,12 +3,12 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { FASTQC                 } from '../modules/nf-core/fastqc/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_cnvkit_pipeline'
+include { CNVCALLING             } from '../subworkflows/local/cnvcalling'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -22,16 +22,27 @@ workflow CNVKIT {
     ch_samplesheet // channel: samplesheet read in from --input
     main:
 
+
+    //create reference channels
+    fasta       = Channel.fromPath(params.fasta, checkIfExists: true)
+                    .map{ fasta -> tuple([id: fasta.getSimpleName()], fasta) }.collect()
+    targets_ch = Channel.fromPath(params.targets_file, checkIfExists: true).collect()
+    antitargets_ch = Channel.fromPath(params.antitargets_file, checkIfExists: true).collect()
+
+    // create empty channels for collecting outputs
+
     ch_versions = Channel.empty()
     ch_multiqc_files = Channel.empty()
-    //
-    // MODULE: Run FastQC
-    //
-    FASTQC (
-        ch_samplesheet
+
+    
+    CNVCALLING(
+        ch_samplesheet,
+        targets_ch,
+        antitargets_ch,
+        fasta
     )
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.collect{it[1]})
-    ch_versions = ch_versions.mix(FASTQC.out.versions.first())
+    ch_versions = ch_versions.mix(CNVCALLING.out.versions.first())
+
 
     //
     // Collate and save software versions

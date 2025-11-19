@@ -1,9 +1,9 @@
 #!/usr/bin/env nextflow
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    kubranarci/cnvkit
+    kubranarci/nf-cnvkit
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Github : https://github.com/kubranarci/cnvkit
+    Github : https://github.com/kubranarci/nf-cnvkit
 ----------------------------------------------------------------------------------------
 */
 
@@ -12,11 +12,12 @@
     IMPORT FUNCTIONS / MODULES / SUBWORKFLOWS / WORKFLOWS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_cnvkit_pipeline'
+params.fasta = getGenomeAttribute('fasta')
 
 include { CNVKIT  } from './workflows/cnvkit'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_cnvkit_pipeline'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_cnvkit_pipeline'
-include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_cnvkit_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,7 +28,6 @@ include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_cnvk
 // TODO nf-core: Remove this line if you don't need a FASTA file
 //   This is an example of how to use getGenomeAttribute() to fetch parameters
 //   from igenomes.config using `--genome`
-params.fasta = getGenomeAttribute('fasta')
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

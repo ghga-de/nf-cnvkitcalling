@@ -65,6 +65,22 @@
                     "help_text": "This parameter is *mandatory* if `--genome` is not specified. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
                     "fa_icon": "far fa-file-code"
                 },
+                "target_file": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "pattern": "^\\S+\\.bed?$",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "targetRegions file for CNVkit"
+                    },
+                "antitarget_file": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "pattern": "^\\S+\\.bed?$",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "antitargetRegions file for CNVkit"
+                    },
                 "igenomes_ignore": {
                     "type": "boolean",
                     "description": "Do not load the iGenomes reference config.",
