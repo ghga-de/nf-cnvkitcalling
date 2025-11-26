@@ -13,7 +13,7 @@ process CNVKIT_COVERAGE {
     path(antitargets)
 
     output:
-    tuple val(meta), path("*.cns"), emit: cns
+    tuple val(meta), path("*.cnn"), emit: cnn
     path "versions.yml",            emit: versions
 
     when:
@@ -42,7 +42,7 @@ process CNVKIT_COVERAGE {
         ${bam} \\
         ${target_file} \\
         ${args} \\
-        -o ${prefix}.${outname}.cns
+        -o ${prefix}.${outname}.cnn
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

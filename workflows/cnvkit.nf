@@ -9,6 +9,8 @@ include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pi
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_cnvkit_pipeline'
 include { CNVCALLING             } from '../subworkflows/local/cnvcalling'
+include { GENERATEBAF            } from '../subworkflows/local/generatebaf'
+include { GENERATEPLOTS          } from '../subworkflows/local/generateplots'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -24,17 +26,23 @@ workflow CNVKIT {
 
 
     //create reference channels
-    fasta       = Channel.fromPath(params.fasta, checkIfExists: true)
-                    .map{ fasta -> tuple([id: fasta.getSimpleName()], fasta) }.collect()
-    targets_ch = Channel.fromPath(params.targets_file, checkIfExists: true).collect()
-    antitargets_ch = Channel.fromPath(params.antitargets_file, checkIfExists: true).collect()
+    fasta              = Channel.fromPath(params.fasta, checkIfExists: true)
+                            .map{ fasta -> tuple([id: fasta.getSimpleName()], fasta) }.collect()
+
+    // we have to modify and maybe fix genomic sources better here
+    chrlenght_ch       = Channel.fromPath(params.chromosome_length, checkIfExists: true).collect()
+    targets_ch         = Channel.fromPath(params.targets_file, checkIfExists: true).collect()
+    antitargets_ch     = Channel.fromPath(params.antitargets_file, checkIfExists: true).collect()
+    targetregions_ch   = Channel.fromPath(params.target_regions, checkIfExists: true).collect()
+    geneannotations_ch = Channel.fromPath(params.gene_annotation_file, checkIfExists: true).collect()
+   
 
     // create empty channels for collecting outputs
 
     ch_versions = Channel.empty()
     ch_multiqc_files = Channel.empty()
 
-    
+    // Part of extractCoverages.sh, generateReference.sh, generateCoverageRatios.sh and doSegmentation.sh
     CNVCALLING(
         ch_samplesheet,
         targets_ch,
@@ -43,6 +51,22 @@ workflow CNVKIT {
     )
     ch_versions = ch_versions.mix(CNVCALLING.out.versions.first())
 
+    // Part of generateBAF.sh
+    GENERATEBAF(
+        ch_samplesheet,
+        targetregions_ch,
+        fasta
+    )
+    ch_versions = ch_versions.mix(GENERATEBAF.out.versions.first())
+
+    // Part of generatePlots.sh
+    GENERATEPLOTS(
+        CNVCALLING.out.input_plots_ch,
+        CNVCALLING.out.coverage_target_ch,
+        GENERATEBAF.out.baf_ch,
+        chrlenght_ch,
+        geneannotations_ch
+    )
 
     //
     // Collate and save software versions

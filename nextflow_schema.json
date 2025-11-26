@@ -71,7 +71,7 @@
                     "mimetype": "text/plain",
                     "pattern": "^\\S+\\.bed?$",
                     "fa_icon": "fas fa-annotation",
-                    "description": "targetRegions file for CNVkit"
+                    "description": "target file for CNVkit"
                     },
                 "antitarget_file": {
                     "type": "string",
@@ -79,8 +79,78 @@
                     "mimetype": "text/plain",
                     "pattern": "^\\S+\\.bed?$",
                     "fa_icon": "fas fa-annotation",
-                    "description": "antitargetRegions file for CNVkit"
+                    "description": "antitarget file for CNVkit"
                     },
+                "target_regions": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "pattern": "^\\S+\\.bed?$",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "targetRegions file for CNVkit"
+                    }, 
+                "gene_annotation_file": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Gene annotations file for plots"
+                    },
+                "chromosome_length": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Chromosome lenght file for plots"
+                    },
+                "mpileup_qual": {
+                    "type": "number",
+                    "default": "20",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "mpileup qual used for snv calling"
+                    },
+                "coverage_log2_threshold": {
+                    "type": "number",
+                    "default": "0.8",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Coverage log2 threshold for cnv diagram plotting"
+                    },    
+                "min_probes": {
+                    "type": "number",
+                    "default": "3",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Minimum number of probes for cnv diagram plotting"
+                }, 
+                "plot_width": {
+                    "type": "number",
+                    "default": "2000",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Plot width for igv track plotting"
+                },
+                "plot_height": {
+                    "type": "number",
+                    "default": "1200",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Plot height for igv track plotting"
+                },
+                "smooting": {
+                    "type": "number",
+                    "default": "4",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Smoothing window size for igv track plotting"
+                },
+                "ylim": {
+                    "type": "number",
+                    "default": "3",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Y axis limit for igv track plotting"
+                },
+                "annotateplots_withgenes":{
+                    "type": "boolean",
+                    "description": "Whether to annotate plots with gene names.",
+                    "fa_icon": "fas fa-annotation",
+                    "default": true
+                },
                 "igenomes_ignore": {
                     "type": "boolean",
                     "description": "Do not load the iGenomes reference config.",

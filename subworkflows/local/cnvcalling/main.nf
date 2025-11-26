@@ -7,8 +7,9 @@ include { CNVKIT_COVERAGE as CNVKIT_COVERAGE_CONTROL_TARGETS     } from '../../.
 include { CNVKIT_COVERAGE as CNVKIT_COVERAGE_TUMOR_ANTITARGETS   } from '../../../modules/local/cnvkit/coverage'
 include { CNVKIT_COVERAGE as CNVKIT_COVERAGE_CONTROL_ANTITARGETS } from '../../../modules/local/cnvkit/coverage'
 include { CNVKIT_GENDER    } from '../../../modules/local/cnvkit/gender'
-include { CNVKIT_REFERENCE } from '../../../modules/nf-core/cnvkit/reference'
+include { CNVKIT_REFERENCE } from '../../../modules/local/cnvkit/reference'
 include { CNVKIT_FIX       } from '../../../modules/local/cnvkit/fix'
+include { CNVKIT_SEGMENT   } from '../../../modules/local/cnvkit/segment'
 
 workflow CNVCALLING {
     take:
@@ -36,9 +37,9 @@ workflow CNVCALLING {
     CNVKIT_COVERAGE_TUMOR_TARGETS (
         tumor_bams,
         targets_ch,
-        []  // Pass empty list - process will ignore this
+        []
     )
-    tumor_coverage_target = CNVKIT_COVERAGE_TUMOR_TARGETS.out.cns
+    tumor_coverage_target = CNVKIT_COVERAGE_TUMOR_TARGETS.out.cnn
     versions = versions.mix(CNVKIT_COVERAGE_TUMOR_TARGETS.out.versions)
 
     // Control coverage on targets (pass null for antitargets)
@@ -46,29 +47,29 @@ workflow CNVCALLING {
     CNVKIT_COVERAGE_CONTROL_TARGETS (
         control_bams,
         targets_ch,
-        []  // Pass empty list - process will ignore this
+        []
     )
-    normal_coverage_target = CNVKIT_COVERAGE_CONTROL_TARGETS.out.cns
+    normal_coverage_target = CNVKIT_COVERAGE_CONTROL_TARGETS.out.cnn
     versions = versions.mix(CNVKIT_COVERAGE_CONTROL_TARGETS.out.versions)
 
     // Tumor coverage on antitargets (pass null for targets)
     // Run extractCoverages.sh
     CNVKIT_COVERAGE_TUMOR_ANTITARGETS (
         tumor_bams,
-        [],  // Pass empty list - process will ignore this
+        [], 
         antitargets_ch
     )
-    tumor_coverage_antitarget = CNVKIT_COVERAGE_TUMOR_ANTITARGETS.out.cns
+    tumor_coverage_antitarget = CNVKIT_COVERAGE_TUMOR_ANTITARGETS.out.cnn
     versions = versions.mix(CNVKIT_COVERAGE_TUMOR_ANTITARGETS.out.versions)
 
     // Control coverage on antitargets (pass null for targets)
     // Run extractCoverages.sh
     CNVKIT_COVERAGE_CONTROL_ANTITARGETS (
         control_bams,
-        [],  // Pass empty list - process will ignore this
+        [], 
         antitargets_ch
     )
-    normal_coverage_antitarget = CNVKIT_COVERAGE_CONTROL_ANTITARGETS.out.cns
+    normal_coverage_antitarget = CNVKIT_COVERAGE_CONTROL_ANTITARGETS.out.cnn
     versions = versions.mix(CNVKIT_COVERAGE_CONTROL_ANTITARGETS.out.versions)
 
     // Determine gender for reference generation
@@ -95,6 +96,11 @@ workflow CNVCALLING {
             def updated_meta = meta + [sex: sex]
             [updated_meta, target, antitarget]
         }
+
+    reference_ch.view { meta, target, antitarget ->
+        "Sample: ${meta.id} | Assigned sex: ${meta.sex}"
+    }
+
     // Generate reference file for normal samples
     // Run generateReference.sh
     CNVKIT_REFERENCE(
@@ -102,23 +108,62 @@ workflow CNVCALLING {
         fasta_ch
     )
     versions = versions.mix(CNVKIT_REFERENCE.out.versions)
-    reference_cnn = CNVKIT_REFERENCE.out.cnn
+    reference_cnn = CNVKIT_REFERENCE.out.cnn.map { meta, file -> 
+        def newMeta = meta.clone()
+        newMeta.remove('sex')
+        [newMeta, file]}
 
-    fix_ch = tumor_coverage_target.join(tumor_coverage_antitarge, by:0).join(reference_cnn, by:0)
-    fix_ch.view()
+    fix_ch = tumor_coverage_target.join(tumor_coverage_antitarget).join(reference_cnn)
     // Run generateCoverageRatios.sh
     CNVKIT_FIX(
         fix_ch
     )
-    versions = versions.mix(CNVKIT_FIX.out.versions)
-    coverageratio = CNVKIT_FIX.out.coverageratio
- 
+    versions = versions.mix(CNVKIT_FIX.out.versions) 
+
+     CNVKIT_FIX.out.ratio
+        .branch { meta, cnr_file ->
+            // File must have more than 1 line (header + data)
+            pass: cnr_file.countLines() > 1
+            //  Everything else goes here
+            fail: true
+        }
+        .set { result_ch }
+
+
+    // Warning for the files which doesnt have (without stopping the pipeline)
+    result_ch.fail.view { meta, cnr_file -> 
+        "WARNING: Sample ${meta.id} has no regions. Skipping downstream steps. Regions file has no entries; check that the right BED file was used" 
+    }
+    
+    // Run doSegmentation.sh
+    CNVKIT_SEGMENT(
+        result_ch.pass
+    )
+    versions = versions.mix(CNVKIT_SEGMENT.out.versions)
+
+    // prepare input channel for generatePlots.sh
+    input_plots_ch =  gender_ch.join(result_ch.pass).join(CNVKIT_SEGMENT.out.segment)
+        .map { meta, file, coverage_ratio, segments ->
+            def lines = file.readLines()
+            def sex = "Unknown"
+            
+            if (lines.size() > 1) {
+                def fields = lines[1].split('\t')
+                if (fields.size() > 1) {
+                    sex = fields[1]
+                }
+            }           
+            def updated_meta = meta + [sex: sex]
+            [updated_meta, coverage_ratio, segments]
+        }
+
+    coverage_target_ch = tumor_coverage_target.join(normal_coverage_target)
+    coverage_antitarget_ch = tumor_coverage_antitarget.join(normal_coverage_antitarget)
 
     emit:
-    tumor_coverage_target      = tumor_coverage_target
-    normal_coverage_target     = normal_coverage_target
-    tumor_coverage_antitarget  = tumor_coverage_antitarget
-    normal_coverage_antitarget = normal_coverage_antitarget
-    coverageratio              = coverageratio
+    coverage_target_ch         = coverage_target_ch // channel: tuple val(meta), path(tumor_cnn), path(normal_cnn)
+    coverage_antitarget_ch     = coverage_antitarget_ch // channel: tuple val(meta), path(tumor_cnn), path(normal_cnn)
+    segment                    = CNVKIT_SEGMENT.out.segment
+    input_plots_ch             = input_plots_ch // channel: [val(meta.id, meta.sex  ), coverage_ratio, segments]
     versions                   = versions
 }

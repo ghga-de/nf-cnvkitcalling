@@ -11,7 +11,7 @@ process CNVKIT_FIX {
     tuple val(meta), path(target), path(antitarget), path(normal_reference)
 
     output:
-    tuple val(meta), path("*.cnr"), emit: coverageratio
+    tuple val(meta), path("*.cnr"), emit: ratio
     path "versions.yml",            emit: versions
 
     when:

@@ -1,17 +1,17 @@
-process CNVKIT_CALL {
+process CNVKIT_SEGMENT {
     tag "${meta.id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container
-        ? 'https://depot.galaxyproject.org/singularity/cnvkit:0.9.0--py36_0'
-        : 'biocontainers/cnvkit:0.9.0--py36_0'}"
+        ? 'https://depot.galaxyproject.org/singularity/cnvkit:0.9.10--pyhdfd78af_0'
+        : 'biocontainers/cnvkit:0.9.10--pyhdfd78af_0'}" // Updated to CNVkit 0.9.10 as previous version has R dependencies issues
 
     input:
-    tuple val(meta), path(cns), path(vcf)
+    tuple val(meta), path(coverage_ratio)
 
     output:
-    tuple val(meta), path("*.cns"), emit: cns
+    tuple val(meta), path("*.cns"), emit: segment
     path "versions.yml",            emit: versions
 
     when:
@@ -20,11 +20,10 @@ process CNVKIT_CALL {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def vcf_cmd = vcf ? "-v ${vcf}" : ""
+    
     """
-    cnvkit.py call \\
-        ${cns} \\
-        ${vcf_cmd} \\
+    cnvkit.py segment \\
+        ${coverage_ratio} \\
         ${args} \\
         -o ${prefix}.cns
 
@@ -37,7 +36,7 @@ process CNVKIT_CALL {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.cns
+    touch ${prefix}.gender
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

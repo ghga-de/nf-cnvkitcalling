@@ -12,8 +12,8 @@ process CNVKIT_REFERENCE {
     tuple val(meta2), path (fasta)
 
     output:
-    path "*.cnn",        emit: cnn
-    path "versions.yml", emit: versions
+    tuple val(meta), path ("*.cnn"),       emit: cnn
+    path "versions.yml",                   emit: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -27,10 +27,10 @@ process CNVKIT_REFERENCE {
     cnvkit.py \\
         reference \\
         $maleflag \\
-        --fasta ${fasta} \\
-        --targets ${targets} \\
-        --antitargets ${antitargets} \\
-        --output ${prefix}.reference.cnn \\
+        -f ${fasta} \\
+        -o ${prefix}.reference.cnn \\
+        ${targets} \\
+        ${antitargets} \\
         ${args}
 
     cat <<-END_VERSIONS > versions.yml
