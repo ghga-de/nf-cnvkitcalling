@@ -103,6 +103,34 @@
                     "fa_icon": "fas fa-annotation",
                     "description": "Chromosome lenght file for plots"
                     },
+                "cytobands_file": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Cytobands for HDR score calculation"
+                    },
+                "centromere_file": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Centromere file for HDR score calculation"
+                    },
+                "tai_centromere_file": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/plain",
+                    "fa_icon": "fas fa-annotation",
+                    "description": "Tai centromere file for HDR score calculation"
+                    },
+                "tumor_or_control": {
+                    "type": "string",
+                    "default": "tumor",
+                    "fa_icon": "fas fa-annotation",
+                    "enum": ["tumor", "control"],
+                    "description": "TUMOR_OR_CONTROL"
+                    },
                 "mpileup_qual": {
                     "type": "number",
                     "default": "20",
@@ -150,6 +178,48 @@
                     "description": "Whether to annotate plots with gene names.",
                     "fa_icon": "fas fa-annotation",
                     "default": true
+                },
+                "lowtcnchange_thresholdpurity":{
+                    "type": "number",
+                    "description": "low tnc change threshold for purity estimation",
+                    "fa_icon": "fas fa-annotation",
+                    "default": "0"
+                },
+                "min_length_purity":{
+                    "type": "number",
+                    "description": "minimum length of segments to be considered for purity estimation",
+                    "fa_icon": "fas fa-annotation",
+                    "default": "1000000"
+                },
+                "dh_stop_method":{
+                    "type": "string",
+                    "description": "Method to stop the DH stop method",
+                    "fa_icon": "fas fa-annotation",
+                    "default": "max"
+                },
+                "min_purity_forstartplot":{
+                    "type": "number",
+                    "description": "minimum purity to start plotting the purity ploidy estimation",
+                    "fa_icon": "fas fa-annotation",
+                    "default": "0.05"
+                },
+                "local_minium_upper_boundary_shift":{
+                    "type": "number",
+                    "description": "local minium upper boundary shift for purity estimation",
+                    "fa_icon": "fas fa-annotation",
+                    "default": "0.3"
+                },
+                "ymaxcov_threshold":{
+                    "type": "number",
+                    "description": "y max coverage threshold for purity estimation plots",
+                    "fa_icon": "fas fa-annotation",
+                    "default": "16"
+                },
+                "ploidy_margin":{
+                    "type": "number",
+                    "description": "ploidy margin for HDR score calculation",
+                    "fa_icon": "fas fa-annotation",
+                    "default": "0.7"
                 },
                 "igenomes_ignore": {
                     "type": "boolean",

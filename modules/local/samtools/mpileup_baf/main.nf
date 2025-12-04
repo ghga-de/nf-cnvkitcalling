@@ -12,16 +12,16 @@ process SAMTOOLS_MPILEUP_BAF {
     tuple val(meta2), path(fasta)
 
     output:
-    tuple val(meta), path("${meta.id}.tsv.gz"), path("${meta.id}.tsv.gz.tbi"),                           emit: baf
-    tuple val(meta), path("${meta.id}_withAltBases.tsv.gz"), path("${meta.id}_withAltBases.tsv.gz.tbi"), emit: baf_extended
-    path "versions.yml",                   emit: versions
+    tuple val(meta), path("${meta.id}.${meta.tumorname}_BAF.tsv.gz"), path("${meta.id}.${meta.tumorname}_BAF.tsv.gz.tbi"),  emit: baf
+    tuple val(meta), path("*_withAltBases.tsv.gz"), path("*_withAltBases.tsv.gz.tbi")                                    , emit: baf_extended
+    path "versions.yml",    emit: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    def prefix = task.ext.prefix ?: "${meta.id}.${meta.tumorname}"
     def min_cov = coverage_threshold / 4
 
     """
@@ -79,7 +79,11 @@ process SAMTOOLS_MPILEUP_BAF {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.baf.txt
+    touch ${prefix}.tsv.gz
+    touch ${prefix}.tsv.gz.tbi
+    touch ${prefix}_withAltBases.tsv.gz
+    touch ${prefix}_withAltBases.tsv.gz.tbi
+
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

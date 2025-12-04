@@ -8,7 +8,7 @@ process CNVKIT_DIAGRAM {
         : 'biocontainers/cnvkit:0.9.0--py36_0'}"
 
     input:
-    tuple val(meta), path(cnn), path(cns)
+    tuple val(meta), path(coverage_ratio), path(coverage_segments)
 
     output:
     tuple val(meta), path("*.pdf"), emit: diagram
@@ -25,8 +25,8 @@ process CNVKIT_DIAGRAM {
     """
     cnvkit.py diagram \\
         $genderflag \\
-        ${cnn} \\
-        -s ${cns} \\
+        ${coverage_ratio} \\
+        -s ${coverage_segments} \\
         -t $params.coverage_log2_threshold \\
         -m $params.min_probes \\
         ${args} \\

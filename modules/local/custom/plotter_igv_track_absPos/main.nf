@@ -14,7 +14,7 @@ process PLOTTER_IGV_TRACK_ABSPOS {
     output:
     path('*.png')   
     tuple val(meta), path('*.cn')      , emit: igv_track 
-    tuple val(meta), path("*.RData")   , emit: rdata
+    tuple val(meta), path("*.RData")   , emit: aceseq_rdata
     path  "versions.yml"               , emit: versions
 
     when:
@@ -29,7 +29,7 @@ process PLOTTER_IGV_TRACK_ABSPOS {
         $coverage_raio \\
         $segments \\
         $baf \\
-        ${prefix}_baf.png \\
+        ${prefix}_cnv_baf.png \\
         $params.plotwidth \\
         $params.plotheight \\
         $params.smoothing \\
@@ -37,10 +37,10 @@ process PLOTTER_IGV_TRACK_ABSPOS {
         $tumor_cov_target \\
         $normal_cov_target \\
         $chrlenght \\
-        ${prefix}.tumor_ACEseq.content.RData \\
-        ${prefix}.tumor_igv_track.cn \\
-        ${prefix}.tumor_cnv_baf.INFORM.png \\
-        ${prefix}.tumor_cnv_baf.INFORM.CHROM_PLACEHOLDER.png \\
+        ${prefix}_ACEseq.content.RData \\
+        ${prefix}_igv_track.cn \\
+        ${prefix}_cnv_baf.INFORM.png \\
+        ${prefix}_cnv_baf.INFORM.CHROM_PLACEHOLDER.png \\
         $gene_annotation \\
         $params.annotateplots_withgenes     
 

@@ -36,7 +36,7 @@ process CNVKIT_SEGMENT {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.gender
+    touch ${prefix}.cns
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

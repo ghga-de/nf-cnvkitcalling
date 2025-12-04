@@ -39,7 +39,7 @@ process CNVKIT_FIX {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.gender
+    touch ${prefix}.cnr
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

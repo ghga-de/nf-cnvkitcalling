@@ -10,10 +10,13 @@ include { CNVKIT_GENDER    } from '../../../modules/local/cnvkit/gender'
 include { CNVKIT_REFERENCE } from '../../../modules/local/cnvkit/reference'
 include { CNVKIT_FIX       } from '../../../modules/local/cnvkit/fix'
 include { CNVKIT_SEGMENT   } from '../../../modules/local/cnvkit/segment'
+include { CNVKIT_BREAKS    } from '../../../modules/local/cnvkit/breaks'
+include { CNVKIT_GAINLOSS  } from '../../../modules/local/cnvkit/gainloss'
+
 
 workflow CNVCALLING {
     take:
-    samplesheet     // channel: [val(meta), tumor, tumor_index, control, control_index, sv ]
+    samplesheet     // channel: [val(meta), tumor, tumor_index, control, control_index, sv, snv ]
     targets_ch      // reference channel 
     antitargets_ch  // reference channel 
     fasta_ch        // reference channel
@@ -23,12 +26,12 @@ workflow CNVCALLING {
     versions = Channel.empty()
 
     // Extract tumor BAMs
-    tumor_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, sv ->
+    tumor_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, snv ->
         [meta, tumor, tumor_index]
     }
 
     // Extract control BAMs
-    control_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, sv ->
+    control_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, snv ->
         [meta, control, control_index]
     }
 
@@ -81,6 +84,7 @@ workflow CNVCALLING {
     gender_ch = CNVKIT_GENDER.out.gender
 
 
+    // Generate a channel with meta, target and antitarget coverage for normal samples
     // Parse the gender file and update meta with sex info
     reference_ch = gender_ch.join(normal_coverage_target).join(normal_coverage_antitarget)
         .map { meta, file, target, antitarget ->
@@ -101,6 +105,9 @@ workflow CNVCALLING {
         "Sample: ${meta.id} | Assigned sex: ${meta.sex}"
     }
 
+    // Now, we dont catch chr_prefix, reference fasta and chrom sizes files from bam, we take them from params directly
+    // This is because for public usage, path cannot be determined from bams (e.g. in case of remote files)
+    // Also, for consistency, we use the same fasta and chrom sizes files throughout the workflow
     // Generate reference file for normal samples
     // Run generateReference.sh
     CNVKIT_REFERENCE(
@@ -114,6 +121,7 @@ workflow CNVCALLING {
         [newMeta, file]}
 
     fix_ch = tumor_coverage_target.join(tumor_coverage_antitarget).join(reference_cnn)
+
     // Run generateCoverageRatios.sh
     CNVKIT_FIX(
         fix_ch
@@ -141,9 +149,12 @@ workflow CNVCALLING {
     )
     versions = versions.mix(CNVKIT_SEGMENT.out.versions)
 
-    // prepare input channel for generatePlots.sh
-    input_plots_ch =  gender_ch.join(result_ch.pass).join(CNVKIT_SEGMENT.out.segment)
-        .map { meta, file, coverage_ratio, segments ->
+    coverage_target_ch = tumor_coverage_target.join(normal_coverage_target)
+    coverage_antitarget_ch = tumor_coverage_antitarget.join(normal_coverage_antitarget)
+
+
+    affected_genes_ch = gender_ch.join(result_ch.pass).join(CNVKIT_SEGMENT.out.segment)
+        .map { meta, file, ratio, segments ->
             def lines = file.readLines()
             def sex = "Unknown"
             
@@ -154,16 +165,26 @@ workflow CNVCALLING {
                 }
             }           
             def updated_meta = meta + [sex: sex]
-            [updated_meta, coverage_ratio, segments]
+            [updated_meta, ratio, segments]
         }
 
-    coverage_target_ch = tumor_coverage_target.join(normal_coverage_target)
-    coverage_antitarget_ch = tumor_coverage_antitarget.join(normal_coverage_antitarget)
+    // run extractAffactedGenes.sh
+    CNVKIT_BREAKS(
+        affected_genes_ch
+    )
+    versions = versions.mix(CNVKIT_BREAKS.out.versions)
+ 
+    // run extractAffactedGenes.sh
+    CNVKIT_GAINLOSS(
+        affected_genes_ch
+    )
+    versions = versions.mix(CNVKIT_GAINLOSS.out.versions)
 
     emit:
-    coverage_target_ch         = coverage_target_ch // channel: tuple val(meta), path(tumor_cnn), path(normal_cnn)
-    coverage_antitarget_ch     = coverage_antitarget_ch // channel: tuple val(meta), path(tumor_cnn), path(normal_cnn)
-    segment                    = CNVKIT_SEGMENT.out.segment
-    input_plots_ch             = input_plots_ch // channel: [val(meta.id, meta.sex  ), coverage_ratio, segments]
+    gender_ch                  = gender_ch                  // channel: tuple val(meta), path(gender_file)
+    coverage_ratios_ch         = result_ch.pass             // channel: tuple val(meta), path(cnr_file) 
+    coverage_target_ch         = coverage_target_ch         // channel: tuple val(meta), path(tumor_cnn), path(normal_cnn)
+    coverage_antitarget_ch     = coverage_antitarget_ch     // channel: tuple val(meta), path(tumor_cnn), path(normal_cnn)
+    segments_ch                = CNVKIT_SEGMENT.out.segment // channel: tuple val(meta), path(segments)
     versions                   = versions
 }

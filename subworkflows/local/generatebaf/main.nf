@@ -10,7 +10,7 @@ include { SAMTOOLS_VIEW_CONTIGS as SAMTOOLS_VIEW_CONTIGS_CONTROL } from '../../.
 
 workflow GENERATEBAF {
     take:
-    samplesheet        // channel: [val(meta), tumor, tumor_index, control, control_index, sv ]
+    samplesheet        // channel: [val(meta), tumor, tumor_index, control, control_index, snv ]
     targetsregions_ch  // channel: path to the target BED file
     fasta_ch           // reference channel
 
@@ -19,12 +19,12 @@ workflow GENERATEBAF {
     versions = Channel.empty()
 
     // Extract tumor BAMs
-    tumor_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, sv ->
+    tumor_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, snv ->
         [meta, tumor, tumor_index]
     }
 
     // Extract control BAMs
-    control_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, sv ->
+    control_bams = samplesheet.map { meta, tumor, tumor_index, control, control_index, snv ->
         [meta, control, control_index]
     }
 
@@ -95,11 +95,9 @@ workflow GENERATEBAF {
         .map { meta, mapped_reads_count, read_length_estimate, sum_of_target_lengths ->
             
             def threshold = 15.0 
-            // Use safe param access
             def seq_type = params.getOrDefault('seq_type', 'WES')
 
             if (seq_type != "WGS" && sum_of_target_lengths > 0) {
-                // FORCE DOUBLE ARITHMETIC
                 double calc = (mapped_reads_count.toDouble() / sum_of_target_lengths.toDouble()) * read_length_estimate.toDouble() / 4.0
                 
                 if (calc > 30.0) {

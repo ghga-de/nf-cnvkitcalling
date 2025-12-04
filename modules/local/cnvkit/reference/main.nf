@@ -22,6 +22,7 @@ process CNVKIT_REFERENCE {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def maleflag = meta.sex == "Male" ? "-y" : ""
+    // Note: -g is not given due to possible bug described in https://github.com/etal/cnvkit/issues/360
 
     """
     cnvkit.py \\

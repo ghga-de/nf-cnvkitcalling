@@ -22,8 +22,6 @@ process CNVKIT_COVERAGE {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    
-    // Determine which file to use and set appropriate output name
     def target_file = ""
     def outname = ""
     
