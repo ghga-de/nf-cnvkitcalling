@@ -1,61 +1,93 @@
-# kubranarci/cnvkit: Usage
+# nf-cnvkitcalling: Usage
 
 > _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+## Data requirements and Parameters
+
+Main switches:
+
+- --input: Path to comma-separated file containing information about the samples in the experiment.
+- --outdir: The output directory where the results will be saved.
+- --multiqc_title: MultiQC report title.
+
+Reference Files:
+
+- --genome: Name of iGenomes reference.
+- --fasta: Path to FASTA genome file.
+- --target_file: target file for CNVkit (.bed).
+- --antitarget_file: antitarget file for CNVkit (.bed).
+- --target_regions: targetRegions file for CNVkit (.bed).
+
+Annotation Files:
+
+- --gene_annotation_file: Gene annotations file for plots.
+- --chromosome_length: Chromosome length file for plots.
+- --cytobands_file: Cytobands for HDR score calculation.
+- --centromere_file: Centromere file for HDR score calculation.
+- --tai_centromere_file: Tai centromere file for HDR score calculation.
+
+Parameters:
+
+- CNV Calling Options
+
+- --tumor_or_control: Specify if the run is for 'tumor' or 'control'. Default: "tumor"
+- --mpileup_qual: mpileup qual used for snv calling. Default: 20
+- --dh_stop_method: Method to stop the DH stop method. Default: "max"
+- --ploidy_margin: ploidy margin for HDR score calculation. Default: 0.7
+
+- Purity and Ploidy Estimation
+
+- --lowtcnchange_thresholdpurity: low tnc change threshold for purity estimation. Default: 0
+- --min_length_purity: minimum length of segments to be considered for purity estimation. Default: 1000000
+- --min_purity_forstartplot: minimum purity to start plotting the purity ploidy estimation. Default: 0.05
+- --local_minium_upper_boundary_shift: local minium upper boundary shift for purity estimation. Default: 0.3
+- --ymaxcov_threshold: y max coverage threshold for purity estimation plots. Default: 16
+
+- Plotting Options
+
+- --coverage_log2_threshold: Coverage log2 threshold for cnv diagram plotting. Default: 0.8
+- --min_probes: Minimum number of probes for cnv diagram plotting. Default: 3
+- --plot_width: Plot width for igv track plotting. Default: 2000
+- --plot_height: Plot height for igv track plotting. Default: 1200
+- --smooting: Smoothing window size for igv track plotting. Default: 4
+- --ylim: Y axis limit for igv track plotting. Default: 3
+- --annotateplots_withgenes: Whether to annotate plots with gene names. Default: true
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location.
 
-```bash
---input '[path to samplesheet file]'
-```
+    ```bash
+    --input '[path to samplesheet file]'
+    ```
+  Example samplesheet.csv:
 
-### Multiple runs of the same sample
+    ```csv
+   sample,snv,tumor,tumor_index,control,control_index
+   test,mpileup.snv.vcf.gz,tumor.bam,tumor.bam.bai,control.bam,contol.bam.bai
 
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
+    ```
 
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
-```
+    Column Description:
 
-### Full samplesheet
-
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
-
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
-
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
-```
-
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-
-An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
-
+    '''
+    sample,Required. Custom sample name. This entry will be used to name the output files and output directories. Cannot contain spaces.
+    tumorsample,"Tumor sample type. Accepted values: tumor, metastasis."
+    controlsample,"Control sample type. Accepted values: control, normal, blood."
+    tumor,Required. Full path to Tumor alignment file. Must have extension .bam or .cram.
+    tumor_index,Required. Full path to Tumor index file. Must have extension .bai or .crai.
+    control,Required. Full path to Control alignment file. Must have extension .bam or .cram.
+    control_index,Required. Full path to Control index file. Must have extension .bai or .crai.
+    snv,"Required. Path to SNV VCF file (e.g., from SNV calling pipeline). Must have extension .vcf.
+    '''
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run kubranarci/cnvkit --input ./samplesheet.csv --outdir ./results --genome GRCh37 -profile docker
+nextflow run main.nf --input ./samplesheet.csv --outdir ./results --genome GRCh37 -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
@@ -79,7 +111,7 @@ Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <
 The above pipeline run specified with a params file in yaml format:
 
 ```bash
-nextflow run kubranarci/cnvkit -profile docker -params-file params.yaml
+nextflow run main.nf -profile docker -params-file params.yaml
 ```
 
 with:
@@ -93,19 +125,12 @@ genome: 'GRCh37'
 
 You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
 
-### Updating the pipeline
-
-When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
-
-```bash
-nextflow pull kubranarci/cnvkit
-```
 
 ### Reproducibility
 
 It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
 
-First, go to the [kubranarci/cnvkit releases page](https://github.com/kubranarci/cnvkit/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
+First, go to the [ghga-de/nf-cnvkitcalling releases page](https://github.com/ghga-de/nf-cnvkitcalling/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
 
 This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
 
@@ -152,8 +177,6 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
   - A generic configuration profile to be used with [Apptainer](https://apptainer.org/)
 - `wave`
   - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow ` 24.03.0-edge` or later).
-- `conda`
-  - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker, Singularity, Podman, Shifter, Charliecloud, or Apptainer.
 
 ### `-resume`
 
