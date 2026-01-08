@@ -1,6 +1,6 @@
 {
-    "name": "kubranarci/cnvkit",
-    "homePage": "https://github.com/kubranarci/cnvkit",
+    "name": "ghga-de/nf-cnvkitcalling",
+    "homePage": "https://github.com/ghga-de/nf-cnvkitcalling",
     "repos": {
         "https://github.com/nf-core/modules.git": {
             "modules": {

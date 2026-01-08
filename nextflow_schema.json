@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://raw.githubusercontent.com/kubranarci/cnvkit/master/nextflow_schema.json",
-    "title": "kubranarci/cnvkit pipeline parameters",
+    "$id": "https://raw.githubusercontent.com/ghga-de/nf-cnvkitcalling/master/nextflow_schema.json",
+    "title": "ghga-de/nf-cnvkitcalling pipeline parameters",
     "description": "a Nextflow CNVkit  calling and annotation pipeline based on DKFZ-ODCF/CnvKitWorkflow",
     "type": "object",
     "$defs": {
