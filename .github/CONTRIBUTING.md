@@ -1,9 +1,9 @@
-# `kubranarci/cnvkit`: Contributing Guidelines
+# `ghga-de/cnvkitcalling`: Contributing Guidelines
 
 Hi there!
-Many thanks for taking an interest in improving kubranarci/cnvkit.
+Many thanks for taking an interest in improving ghga-de/cnvkitcalling.
 
-We try to manage the required tasks for kubranarci/cnvkit using GitHub issues, you probably came to this page when creating one.
+We try to manage the required tasks for ghga-de/cnvkitcalling using GitHub issues, you probably came to this page when creating one.
 Please use the pre-filled template to save time.
 
 However, don't be put off by this template - other more general issues and suggestions are welcome!
@@ -11,10 +11,10 @@ Contributions to the code are even more welcome ;)
 
 ## Contribution workflow
 
-If you'd like to write some code for kubranarci/cnvkit, the standard workflow is as follows:
+If you'd like to write some code for ghga-de/cnvkitcalling, the standard workflow is as follows:
 
-1. Check that there isn't already an issue about your idea in the [kubranarci/cnvkit issues](https://github.com/kubranarci/cnvkit/issues) to avoid duplicating work. If there isn't one already, please create one so that others know you're working on this
-2. [Fork](https://help.github.com/en/github/getting-started-with-github/fork-a-repo) the [kubranarci/cnvkit repository](https://github.com/kubranarci/cnvkit) to your GitHub account
+1. Check that there isn't already an issue about your idea in the [ghga-de/cnvkitcalling issues](https://github.com/kubranarci/cnvkit/issues) to avoid duplicating work. If there isn't one already, please create one so that others know you're working on this
+2. [Fork](https://help.github.com/en/github/getting-started-with-github/fork-a-repo) the [ghga-de/cnvkitcalling repository](https://github.com/ghga-de/cnvkitcalling) to your GitHub account
 3. Make the necessary changes / additions within your forked repository following [Pipeline conventions](#pipeline-contribution-conventions)
 4. Use `nf-core pipelines schema build` and add any new parameters to the pipeline JSON schema (requires [nf-core tools](https://github.com/nf-core/tools) >= 1.10).
 5. Submit a Pull Request against the `dev` branch and wait for the code to be reviewed and merged
@@ -58,7 +58,7 @@ These tests are run both with the latest available version of `Nextflow` and als
 
 ## Pipeline contribution conventions
 
-To make the `kubranarci/cnvkit` code and processing logic more understandable for new contributors and to ensure quality, we semi-standardise the way the code and other contributions are written.
+To make the `ghga-de/cnvkitcalling` code and processing logic more understandable for new contributors and to ensure quality, we semi-standardise the way the code and other contributions are written.
 
 ### Adding a new step
 

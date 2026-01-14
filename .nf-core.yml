@@ -36,7 +36,7 @@ lint:
     - .github/workflows/awsfulltest.yml
 
 template:
-  org: kubranarci
+  org: ghga-de
   name: CNVKit
   description: a Nextflow CNVkit  calling and annotation pipeline based on DKFZ-ODCF/CnvKitWorkflow
   author: kubranarci

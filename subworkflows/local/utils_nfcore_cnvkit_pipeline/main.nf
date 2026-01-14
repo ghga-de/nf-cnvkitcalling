@@ -1,5 +1,5 @@
 //
-// Subworkflow with functionality specific to the kubranarci/cnvkit pipeline
+// Subworkflow with functionality specific to the ghga-de/nf-cnvkitcalling pipeline
 //
 
 /*

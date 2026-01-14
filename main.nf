@@ -34,7 +34,7 @@ include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_cnvk
 //
 // WORKFLOW: Run main analysis pipeline depending on type of input
 //
-workflow KUBRANARCI_CNVKIT {
+workflow NF_CNVKITCALLING {
 
     take:
     samplesheet // channel: samplesheet read in from --input
@@ -74,7 +74,7 @@ workflow {
     //
     // WORKFLOW: Run main workflow
     //
-    KUBRANARCI_CNVKIT (
+    NF_CNVKITCALLING (
         PIPELINE_INITIALISATION.out.samplesheet
     )
     //
@@ -86,7 +86,7 @@ workflow {
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
-        KUBRANARCI_CNVKIT.out.multiqc_report
+        NF_CNVKITCALLING.out.multiqc_report
     )
 }
 

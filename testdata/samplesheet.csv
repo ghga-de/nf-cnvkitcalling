@@ -1,2 +1,2 @@
-sample,sv,tumor,tumor_index,control,control_index
-test,,testdata/SEQC2_LL1_T_small.bam,testdata/SEQC2_LL1_T_small.bam.bai,testdata/SEQC2_LL1_C_small.bam,testdata/SEQC2_LL1_C_small.bam.bai
+sample,tumorsample,controlsample,snv,tumor,tumor_index,control,control_index
+test,"tumor","control",testdata/snvs_SEQC2_LL1_somatic_snvs_conf_8_to_10.vcf,testdata/SEQC2_LL1_test_T.bam,testdata/SEQC2_LL1_test_T.bam.bai,testdata/SEQC2_LL1_test_C.bam,testdata/SEQC2_LL1_test_C.bam.bai

@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea for the kubranarci/cnvkit pipeline
+description: Suggest an idea for the ghga-de/cnvkitcalling pipeline
 labels: enhancement
 body:
   - type: textarea
